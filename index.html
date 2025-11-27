@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Encounter Bear Simulator</title>
+  </head>
+  <body>
+    <div id="game-container"></div>
+    
+    <div id="ui-layer">
+      <!-- Damage/Death Flash Overlay -->
+      <div id="damage-overlay"></div>
+      
+      <!-- Death Message -->
+      <div id="death-message" style="display: none;">YOU ARE DEAD</div>
+
+      <!-- HUD (Game Overlay) -->
+      <div id="hud" style="display: none;">
+        <div id="crosshair">+</div>
+        <div id="timer">0.00s</div>
+        <div id="death-counter">ROUND: 1</div>
+        <!-- Stamina Bar -->
+        <div id="stamina-container">
+          <div id="stamina-bar">
+            <div id="stamina-fill"></div>
+          </div>
+          <div id="stamina-label"></div>
+        </div>
+        <!-- Pickup Notification -->
+        <div id="pickup-notification" style="display: none;"></div>
+        <div id="bear-health-container" style="display: none;">
+          <div class="bear-health-label" id="bear-health-label"></div>
+          <div class="bear-health-bar">
+            <div class="bear-health-fill"></div>
+          </div>
+        </div>
+        <div id="title-card">RUN OR FIGHT</div>
+        
+        <!-- Minecraft-style Hotbar (7 slots) -->
+        <div id="hotbar">
+          <div class="hotbar-slot" data-index="0">
+            <div class="key-hint">1</div>
+            <div class="item-icon"></div>
+            <div class="item-count"></div>
+          </div>
+          <div class="hotbar-slot" data-index="1">
+            <div class="key-hint">2</div>
+            <div class="item-icon"></div>
+          </div>
+          <div class="hotbar-slot" data-index="2">
+            <div class="key-hint">3</div>
+            <div class="item-icon"></div>
+          </div>
+          <div class="hotbar-slot" data-index="3">
+            <div class="key-hint">4</div>
+            <div class="item-icon"></div>
+          </div>
+          <div class="hotbar-slot" data-index="4">
+            <div class="key-hint">5</div>
+            <div class="item-icon"></div>
+          </div>
+          <div class="hotbar-slot" data-index="5">
+            <div class="key-hint">6</div>
+            <div class="item-icon"></div>
+          </div>
+          <div class="hotbar-slot" data-index="6">
+            <div class="key-hint">7</div>
+            <div class="item-icon"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Main Menu -->
+      <div id="main-menu">
+        <div class="language-selector">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+          <button class="lang-btn" data-lang="zh-TW">繁中</button>
+        </div>
+        <h1 id="game-title">Encounter Bear<br>Simulator</h1>
+        <div class="menu-options">
+          <button id="btn-new-game">1. Start New Game</button>
+          <button id="btn-load-game">2. Load Game</button>
+          <button id="btn-controls">3. Controls</button>
+        </div>
+        <div id="menu-credits" style="display: none;">Playing Slot: <span id="current-slot-display">-</span></div>
+      </div>
+
+      <!-- Shop / Death Screen (REDESIGNED) -->
+      <div id="shop-screen" style="display: none;">
+        <!-- Header -->
+        <div class="shop-header">
+          <h1>BLACK MARKET</h1>
+          <div class="shop-stats">
+            <p>Credits: <span id="shop-balance">0</span></p>
+            <p>Round: <span id="shop-round">1</span></p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="shop-tabs">
+          <button class="shop-tab active" data-tab="body">Body Spec</button>
+          <button class="shop-tab" data-tab="skills">Skills</button>
+          <button class="shop-tab" data-tab="items">Items</button>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="shop-main">
+          <!-- Left: Shop Items -->
+          <div class="shop-panel">
+            <h3>SHOP</h3>
+            <div class="shop-grid" id="shop-grid">
+              <!-- Dynamically generated -->
+            </div>
+          </div>
+
+          <!-- Right: Inventory -->
+          <div class="inventory-panel">
+            <h3>INVENTORY</h3>
+            <div class="inventory-grid" id="inventory-grid">
+              <!-- Dynamically generated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Equipped Hotbar -->
+        <div class="shop-hotbar-container">
+          <div class="hotbar-label">EQUIPPED:</div>
+          <div class="shop-hotbar" id="shop-hotbar">
+            <!-- 7 slots -->
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="shop-actions">
+          <button id="btn-retry">NEXT ROUND</button>
+          <button id="btn-menu">MAIN MENU</button>
+        </div>
+      </div>
+
+      <!-- Controls Modal -->
+      <div id="controls-modal" style="display: none;">
+        <h2 id="controls-title">CONTROLS</h2>
+        <ul style="list-style: none; padding: 0;">
+          <li id="controls-move">[W,A,S,D] - Move</li>
+          <li id="controls-look">[MOUSE] - Look</li>
+          <li id="controls-sprint">[SHIFT] - Sprint (Run)</li>
+          <li id="controls-switch">[1-7] - Select Item</li>
+          <li id="controls-use">[L-CLICK] - Use Item</li>
+        </ul>
+        <button id="btn-close-controls">BACK</button>
+      </div>
+
+      <!-- Save Slot Modal -->
+      <div id="slot-modal" style="display: none;">
+        <h2 id="slot-modal-title">SELECT SLOT</h2>
+        <div class="slots-container">
+          <div class="save-slot" data-slot="1">
+            <div class="slot-content">
+              <div class="slot-header">SLOT 1</div>
+              <div class="slot-info">Loading...</div>
+            </div>
+            <button class="btn-delete-slot" data-slot="1" title="Delete Save">X</button>
+          </div>
+          <div class="save-slot" data-slot="2">
+            <div class="slot-content">
+              <div class="slot-header">SLOT 2</div>
+              <div class="slot-info">Loading...</div>
+            </div>
+            <button class="btn-delete-slot" data-slot="2" title="Delete Save">X</button>
+          </div>
+          <div class="save-slot" data-slot="3">
+            <div class="slot-content">
+              <div class="slot-header">SLOT 3</div>
+              <div class="slot-info">Loading...</div>
+            </div>
+            <button class="btn-delete-slot" data-slot="3" title="Delete Save">X</button>
+          </div>
+        </div>
+        <button id="btn-close-slots">CANCEL</button>
+      </div>
+
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
